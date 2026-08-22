@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>General Fitness Tracker</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f3f4f6;
+    color: #111827;
+  }
+
+  .app {
+    max-width: 700px;
+    margin: auto;
+    padding: 18px 14px 40px;
+  }
+
+  header {
+    background: #111827;
+    color: white;
+    border-radius: 18px;
+    padding: 22px 20px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    margin: 0 0 5px;
+    font-size: 25px;
+  }
+
+  .subtitle {
+    opacity: 0.78;
+    font-size: 14px;
+  }
+
+  .week {
+    background: white;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px #0000000d;
+  }
+
+  .week-title {
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+
+  .day {
+    text-align: center;
+    padding: 8px 2px;
+    border-radius: 10px;
+    font-size: 11px;
+    background: #f3f4f6;
+  }
+
+  .day strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+
+  .day.done {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px #0000000d;
+  }
+
+  .card.rest {
+    opacity: 0.72;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 19px;
+  }
+
+  .type {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 3px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #e5e7eb;
+    white-space: nowrap;
+  }
+
+  .exercise {
+    display: grid;
+    grid-template-columns: 30px 1fr 90px;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eef0f2;
+  }
+
+  .exercise:last-child {
+    border-bottom: 0;
+  }
+
+  .exercise input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .target {
+    color: #6b7280;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .log {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .walk-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 600;
+  }
+
+  input[type="number"],
+  input[type="text"] {
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+
+  .complete {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .complete input {
+    width: 20px;
+    height: 20px;
+  }
+
+  button {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #111827;
+    color: white;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+
+  .secondary {
+    background: #e5e7eb;
+    color: #111827;
+  }
+
+  .note {
+    font-size: 12px;
+    color: #6b7280;
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 430px) {
+    .exercise {
+      grid-template-columns: 28px 1fr 78px;
+    }
+
+    .days {
+      gap: 3px;
+    }
+
+    .day {
+      font-size: 10px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header>
+    <h1>General Fitness Tracker</h1>
+    <div class="subtitle">
+      Home + outdoor • No equipment • Strength, walking & recovery
+    </div>
+  </header>
+
+  <div class="week">
+    <div class="week-title">This Week</div>
+    <div class="days" id="weekDots"></div>
+  </div>
+
+  <div class="actions">
+    <button onclick="resetWeek()">Reset Week</button>
+    <button class="secondary" onclick="window.print()">Print</button>
+  </div>
+
+  <main id="workouts"></main>
+
+  <div class="note">
+    Your entries save automatically on this device/browser.
+  </div>
+
+</div>
+
+<script>
+
+const workouts = [
+
+  {
+    day: "Monday",
+    title: "Full Body A",
+    type: "Strength • 25–30 min",
+
+    exercises: [
+      ["Chair sit-to-stand", "8–15 reps"],
+      ["Wall push-ups", "8–15 reps"],
+      ["Glute bridge", "10–15 reps"],
+      ["Standing calf raises", "12–20 reps"],
+      ["Bird dog", "6–10 each side"],
+      ["Standing hip abduction", "10–15 each leg"],
+      ["Wall/countertop plank", "20–40 sec"]
+    ]
+  },
+
+  {
+    day: "Tuesday",
+    title: "2–3 Mile Walk",
+    type: "Cardio • 40–60 min",
+    walk: true
+  },
+
+  {
+    day: "Wednesday",
+    title: "Full Body B",
+    type: "Strength • 25–30 min",
+
+    exercises: [
+      ["Supported reverse lunge", "6–10 each leg"],
+      ["Incline push-ups", "8–15 reps"],
+      ["Hip hinge / good morning", "10–15 reps"],
+      ["Wall angels", "8–12 reps"],
+      ["Single-leg balance", "15–30 sec each"],
+      ["Dead bug", "6–10 each side"],
+      ["Side plank from knees", "15–30 sec each side"]
+    ]
+  },
+
+  {
+    day: "Thursday",
+    title: "Rest / Gentle Mobility",
+    type: "Recovery",
+    rest: true
+  },
+
+  {
+    day: "Friday",
+    title: "Full Body A",
+    type: "Strength • 25–30 min",
+
+    exercises: [
+      ["Chair sit-to-stand", "8–15 reps"],
+      ["Wall push-ups", "8–15 reps"],
+      ["Glute bridge", "10–15 reps"],
+      ["Standing calf raises", "12–20 reps"],
+      ["Bird dog", "6–10 each side"],
+      ["Standing hip abduction", "10–15 each leg"],
+      ["Wall/countertop plank", "20–40 sec"]
+    ]
+  },
+
+  {
+    day: "Saturday",
+    title: "2–3 Mile Walk",
+    type: "Cardio • 40–60 min",
+    walk: true
+  },
+
+  {
+    day: "Sunday",
+    title: "Complete Rest",
+    type: "Recovery",
+    rest: true
+  }
+
+];
+
+
+// --------------------------------------------------
+// SAVED DATA
+// --------------------------------------------------
+
+const storageKey = "generalFitnessTracker_v1";
+
+let state = JSON.parse(
+  localStorage.getItem(storageKey) || "{}"
+);
+
+
+// --------------------------------------------------
+// CREATE UNIQUE STORAGE KEYS
+// --------------------------------------------------
+
+function makeID(day, index, field = "done") {
+
+  return `${day}_${index}_${field}`
+    .replace(/\s/g, "");
+
+}
+
+
+// --------------------------------------------------
+// SAVE DATA
+// --------------------------------------------------
+
+function save() {
+
+  localStorage.setItem(
+    storageKey,
+    JSON.stringify(state)
+  );
+
+  renderDots();
+
+}
+
+
+// --------------------------------------------------
+// RENDER THE WORKOUTS
+// --------------------------------------------------
+
+function render() {
+
+  const main = document.getElementById("workouts");
+
+  main.innerHTML = "";
+
+
+  workouts.forEach((workout) => {
+
+    const card = document.createElement("section");
+
+    card.className =
+      "card" + (workout.rest ? " rest" : "");
+
+    card.dataset.day = workout.day;
+
+
+    let body = `
+
+      <div class="card-head">
+
+        <div>
+
+          <h2>
+            ${workout.day} — ${workout.title}
+          </h2>
+
+          <div class="type">
+            ${workout.type}
+          </div>
+
+        </div>
+
+        <span class="badge">
+          ${
+            workout.rest
+              ? "REST"
+              : workout.walk
+                ? "WALK"
+                : "STRENGTH"
+          }
+        </span>
+
+      </div>
+
+    `;
+
+
+    // ----------------------------------------------
+    // STRENGTH WORKOUT
+    // ----------------------------------------------
+
+    if (workout.exercises) {
+
+      body += `<div>`;
+
+
+      workout.exercises.forEach((exercise, index) => {
+
+        const checkboxKey =
+          makeID(workout.day, index);
+
+        const notesKey =
+          makeID(workout.day, index, "log");
+
+
+        body += `
+
+          <div class="exercise">
+
+            <input
+              type="checkbox"
+              data-key="${checkboxKey}"
+              ${state[checkboxKey] ? "checked" : ""}
+            >
+
+            <div>
+
+              <div class="name">
+                ${exercise[0]}
+              </div>
+
+              <div class="target">
+                ${exercise[1]}
+              </div>
+
+            </div>
+
+            <input
+              class="log"
+              type="text"
+              placeholder="Notes"
+              data-key="${notesKey}"
+              value="${state[notesKey] || ""}"
+            >
+
+          </div>
+
+        `;
+
+      });
+
+
+      body += `</div>`;
+
+    }
+
+
+    // ----------------------------------------------
+    // WALKING DAY
+    // ----------------------------------------------
+
+    else if (workout.walk) {
+
+      const completedKey =
+        makeID(workout.day, 0);
+
+      const milesKey =
+        makeID(workout.day, 0, "miles");
+
+      const minutesKey =
+        makeID(workout.day, 0, "mins");
+
+
+      body += `
+
+        <div class="walk-fields">
+
+          <label>
+
+            Miles
+
+            <input
+              type="number"
+              min="0"
+              max="20"
+              step="0.1"
+              placeholder="2–3"
+              data-key="${milesKey}"
+              value="${state[milesKey] || ""}"
+            >
+
+          </label>
+
+
+          <label>
+
+            Minutes
+
+            <input
+              type="number"
+              min="0"
+              max="300"
+              placeholder="40–60"
+              data-key="${minutesKey}"
+              value="${state[minutesKey] || ""}"
+            >
+
+          </label>
+
+        </div>
+
+
+        <label class="complete">
+
+          <input
+            type="checkbox"
+            data-key="${completedKey}"
+            ${state[completedKey] ? "checked" : ""}
+          >
+
+          Walk completed
+
+        </label>
+
+      `;
+
+    }
+
+
+    // ----------------------------------------------
+    // REST DAY
+    // ----------------------------------------------
+
+    else {
+
+      const completedKey =
+        makeID(workout.day, 0);
+
+
+      body += `
+
+        <label class="complete">
+
+          <input
+            type="checkbox"
+            data-key="${completedKey}"
+            ${state[completedKey] ? "checked" : ""}
+          >
+
+          Recovery day completed
+
+        </label>
+
+      `;
+
+    }
+
+
+    // ----------------------------------------------
+    // STRENGTH SESSION COMPLETE
+    // ----------------------------------------------
+
+    if (!workout.rest) {
+
+      const sessionKey =
+        makeID(
+          workout.day,
+          "session",
+          "complete"
+        );
+
+
+      body += `
+
+        <label class="complete">
+
+          <input
+            type="checkbox"
+            data-key="${sessionKey}"
+            ${state[sessionKey] ? "checked" : ""}
+          >
+
+          Session completed
+
+        </label>
+
+      `;
+
+    }
+
+
+    card.innerHTML = body;
+
+    main.appendChild(card);
+
+  });
+
+
+  // ----------------------------------------------
+  // LISTEN FOR CHANGES
+  // ----------------------------------------------
+
+  document
+    .querySelectorAll("[data-key]")
+    .forEach(element => {
+
+      const event =
+        element.type === "checkbox"
+          ? "change"
+          : "input";
+
+
+      element.addEventListener(
+        event,
+        () => {
+
+          state[element.dataset.key] =
+            element.type === "checkbox"
+              ? element.checked
+              : element.value;
+
+          save();
+
+        }
+      );
+
+    });
+
+
+  renderDots();
+
+}
+
+
+// --------------------------------------------------
+// DETERMINE WHETHER A DAY IS COMPLETE
+// --------------------------------------------------
+
+function dayComplete(workout) {
+
+  if (workout.rest) {
+
+    return !!state[
+      makeID(workout.day, 0)
+    ];
+
+  }
+
+
+  if (workout.walk) {
+
+    return !!state[
+      makeID(workout.day, 0)
+    ];
+
+  }
+
+
+  return !!state[
+    makeID(
+      workout.day,
+      "session",
+      "complete"
+    )
+  ];
+
+}
+
+
+// --------------------------------------------------
+// WEEKLY STATUS DOTS
+// --------------------------------------------------
+
+function renderDots() {
+
+  const container =
+    document.getElementById("weekDots");
+
+
+  container.innerHTML = workouts.map(workout => {
+
+    const complete =
+      dayComplete(workout);
+
+
+    return `
+
+      <div
+        class="day ${complete ? "done" : ""}"
+      >
+
+        <strong>
+          ${workout.day.slice(0, 3)}
+        </strong>
+
+        ${
+          workout.rest
+            ? "Rest"
+            : complete
+              ? "✓"
+              : "—"
+        }
+
+      </div>
+
+    `;
+
+  }).join("");
+
+}
+
+
+// --------------------------------------------------
+// RESET EVERYTHING
+// --------------------------------------------------
+
+function resetWeek() {
+
+  const confirmed =
+    confirm(
+      "Reset all workout entries for this week?"
+    );
+
+
+  if (!confirmed) {
+    return;
+  }
+
+
+  state = {};
+
+  save();
+
+  render();
+
+}
+
+
+// --------------------------------------------------
+// INITIAL LOAD
+// --------------------------------------------------
+
+render();
+
+</script>
+
+</body>
+</html>
